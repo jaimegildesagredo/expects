@@ -55,6 +55,17 @@ with describe('contain'):
 
         expect(set(self.lst)).to(contain('bar'))
 
+    with it('passes if custom iterable contains item'):
+        # https://github.com/jaimegildesagredo/expects/issues/62
+        class CustomIterable(object):
+            def __iter__(inner_self):
+                return iter(self.lst)
+
+        expect(CustomIterable()).to(contain('bar', 'baz'))
+
+    with it('passes if dict contains key'):
+        expect({'bar': 0, 'baz': 1}).to(contain('bar'))
+
     with it('fails if list does not contain item'):
         with failure("but: item equal 'foo' not found"):
             expect(self.lst).to(contain('bar', 'foo'))
@@ -92,6 +103,13 @@ with describe('contain'):
 
         with it('passes if list contains one item and not the other'):
             expect(self.lst).not_to(contain('bar', 'foo'))
+
+        with it('passes if custom iterable does not contain item'):
+            class CustomIterable(object):
+                def __iter__(inner_self):
+                    return iter(self.lst)
+
+            expect(CustomIterable()).not_to(contain('foo'))
 
         with it('fails if list contains item'):
             with failure("but: item equal 'bar' found"):

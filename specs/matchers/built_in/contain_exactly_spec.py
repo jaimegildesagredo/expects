@@ -80,6 +80,14 @@ with describe('contain_exactly'):
         with failure("but: is not a valid sequence type"):
             expect(object()).to(contain_exactly('bar'))
 
+    with it('fails if is a non-sequence iterable'):
+        class CustomIterable(object):
+            def __iter__(inner_self):
+                return iter(self.lst)
+
+        with failure("but: is not a valid sequence type"):
+            expect(CustomIterable()).to(contain_exactly('bar', 'baz'))
+
     with it('fails if list does not contain exactly matching items'):
         with failure("but: item be an int not found at index 0"):
             expect(self.lst).to(contain_exactly(be_an(int)))

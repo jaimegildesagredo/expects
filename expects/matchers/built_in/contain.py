@@ -22,11 +22,17 @@ class contain(Matcher):
     def __init__(self, *expected):
         self._expected = expected
 
+    def _normalize_subject(self, subject):
+        if (not isinstance(subject, collections_abc.Sequence) and
+                isinstance(subject, collections_abc.Iterable)):
+            return list(subject)
+
+        return subject
+
     def _normalize_sequence(method):
         @functools.wraps(method)
         def wrapper(self, subject):
-            if isinstance(subject, self._NON_NORMALIZED_SEQUENCE_TYPES):
-                subject = list(subject)
+            subject = self._normalize_subject(subject)
 
             return method(self, subject)
         return wrapper
@@ -85,6 +91,12 @@ class contain(Matcher):
 
 
 class contain_exactly(contain):
+    def _normalize_subject(self, subject):
+        if isinstance(subject, self._NON_NORMALIZED_SEQUENCE_TYPES):
+            return list(subject)
+
+        return subject
+
     def _matches(self, subject):
         if isinstance(subject, _compat.string_types):
             return self.__match_string(subject)
